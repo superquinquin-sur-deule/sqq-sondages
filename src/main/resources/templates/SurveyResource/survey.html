@@ -1,63 +1,221 @@
 {#include base.html}
-{#title}Tu pars en vacances ?{/title}
+{#title}Préparons l'Agora ensemble{/title}
 {#body}
 
 <div id="already-answered" class="bg-white rounded-xl border-2 border-sqq-yellow p-6 sm:p-8 shadow-sm text-center max-w-lg mx-auto hidden">
     <div class="text-5xl mb-4">&#9989;</div>
     <h2 class="text-sqq-brown text-xl font-bold mb-4">Tu as déjà répondu</h2>
     <p class="text-gray-600">
-        Nous avons bien enregistré ta réponse. Merci pour ta participation !
+        Nous avons bien enregistré ta réponse. Merci pour ta participation, et rendez-vous à l'Agora !
     </p>
 </div>
 
 <form action="/submit" method="post" id="survey-form" class="space-y-8">
     <div class="text-center">
         <h1 class="text-2xl sm:text-3xl font-bold text-sqq-brown">
-            Tu pars en vacances ?
+            Préparons l'Agora ensemble
             <span class="block mx-auto mt-2 w-16 h-1 rounded-full bg-sqq-yellow"></span>
         </h1>
-        <p class="text-gray-600 mt-3">Aide nous à quantifier les besoins de produits en magasin</p>
-    </div>
-
-    <div class="bg-white rounded-xl border-2 border-sqq-yellow p-4 sm:p-6 shadow-sm">
-        <h2 class="text-sqq-brown text-lg font-bold mb-2">
-            Quand est-ce que tu ne seras PAS là cet été ?
-        </h2>
-        <p class="text-sm text-gray-600 mb-4">
-            Coche la case d'une semaine (ou clique sur la ligne) pour indiquer ton absence.
-            Si tu es là tout l'été, ne coche rien.
+        <p class="text-gray-600 mt-3 font-medium">
+            Récoltons votre vision et vos envies pour que le magasin se développe à notre image !
         </p>
-
-        {#for month in calendar}
-        <div class="mb-6 last:mb-0">
-            <h3 class="font-bold text-sqq-brown mb-2">{month.monthLabel}</h3>
-            <div class="flex items-center gap-3 px-2 mb-1">
-                <span class="w-5 shrink-0"></span>
-                <div class="grid grid-cols-7 flex-1 text-center text-xs font-medium text-gray-500">
-                    <span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span>
-                </div>
-            </div>
-            {#for week in month.weeks}
-            <label class="flex items-center gap-3 p-2 rounded-lg mb-1.5 cursor-pointer border-2 border-gray-200 transition
-                          hover:border-sqq-yellow hover:bg-sqq-light
-                          has-[:checked]:bg-sqq-yellow has-[:checked]:border-sqq-brown">
-                <input type="checkbox" name="{week.key}" value="on"
-                       class="w-5 h-5 shrink-0 accent-sqq-yellow cursor-pointer">
-                <div class="grid grid-cols-7 flex-1 text-center text-sm">
-                    {#for d in week.days}
-                    <span class="{#if d.inMonth}text-sqq-brown{#else}text-gray-300{/if}">{d.dayOfMonth}</span>
-                    {/for}
-                </div>
-            </label>
-            {/for}
-        </div>
-        {/for}
     </div>
+
+    <div class="bg-white rounded-xl border-2 border-sqq-yellow p-4 sm:p-6 shadow-sm space-y-3 text-gray-700">
+        <p>
+            Nous achevons bientôt l'année 2026, pendant laquelle notre projet commun s'est concrétisé.
+            Il grandit maintenant petit à petit, et il est temps de nous poser les bonnes questions
+            pour qu'il réponde au mieux aux attentes de toustes.
+        </p>
+        <p>
+            En janvier, nous lancerons la toute première <strong>AGORA</strong> de notre magasin
+            SuperQuinquin sur Deûle. Ce moment, nous le voulons constructif : un temps d'échange ouvert
+            à toustes, dans le respect, où tous les avis pourront être pris en compte, dans une logique
+            de co-construction.
+        </p>
+        <p>
+            Pour préparer cette Agora et en faire un véritable moment d'échanges, mais aussi pour identifier
+            les futures décisions d'évolution du magasin et ses priorités, nous avons préparé ce court
+            questionnaire : il doit nous donner une boussole pour nos projets.
+        </p>
+        <ul class="text-sm bg-sqq-light rounded-lg p-3 space-y-1">
+            <li>&#128274; <strong>Questionnaire anonyme</strong>, toutes les questions sont obligatoires, sauf celles marquées « facultatif »</li>
+            <li>&#128197; Réponses acceptées jusqu'au <strong>dimanche 3 janvier 2027</strong></li>
+            <li>&#128227; Participe à la première Agora le <strong>13 janvier 2027</strong> (infos à venir)</li>
+        </ul>
+    </div>
+
+    <!-- ===================== Vie coopérative ===================== -->
+    <section class="bg-white rounded-xl border-2 border-sqq-yellow p-4 sm:p-6 shadow-sm space-y-6">
+        <h2 class="text-sqq-brown text-xl font-bold">Vie coopérative</h2>
+
+        <fieldset>
+            <legend class="text-sqq-brown font-bold mb-1">Pourquoi avoir rejoint la coop ?</legend>
+            <p class="text-sm text-gray-500 mb-3">Plusieurs réponses possibles.</p>
+            <div class="grid gap-2 sm:grid-cols-2">
+                {#for o in joinReasons}
+                <label class="choice">
+                    <input type="checkbox" name="join_reasons" value="{o.key}" data-required-group>
+                    <span>{o.label}</span>
+                </label>
+                {/for}
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend class="text-sqq-brown font-bold mb-1">Je me sens le/la bienvenu·e chez SQQ</legend>
+            <p class="text-sm text-gray-500 mb-3">De 1 (pas du tout) à 10 (tout à fait).</p>
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                {#for s in scores}
+                <label class="score">
+                    <input type="radio" name="welcome_score" value="{s}" required>
+                    <span>{s}</span>
+                </label>
+                {/for}
+            </div>
+            <label for="welcome_comment" class="block text-sm text-gray-600 mt-4 mb-1">Tes remarques (facultatif)</label>
+            <textarea id="welcome_comment" name="welcome_comment" rows="3" maxlength="5000" class="field"></textarea>
+        </fieldset>
+    </section>
+
+    <!-- ===================== Achats ===================== -->
+    <section class="bg-white rounded-xl border-2 border-sqq-yellow p-4 sm:p-6 shadow-sm space-y-6">
+        <h2 class="text-sqq-brown text-xl font-bold">Achats</h2>
+
+        <fieldset>
+            <legend class="text-sqq-brown font-bold mb-3">Quelle part de tes courses alimentaires fais-tu chez SQQ aujourd'hui ?</legend>
+            <div class="grid gap-2">
+                {#for o in shoppingShares}
+                <label class="choice">
+                    <input type="radio" name="shopping_share" value="{o.key}" required>
+                    <span>{o.label}</span>
+                </label>
+                {/for}
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend class="text-sqq-brown font-bold mb-1">Pour quels produits vas-tu le plus souvent ailleurs ?</legend>
+            <p class="text-sm text-gray-500 mb-3">Plusieurs réponses possibles.</p>
+            <div class="grid gap-2 grid-cols-1 sm:grid-cols-2">
+                {#for o in elsewhereProducts}
+                <label class="choice">
+                    <input type="checkbox" name="elsewhere_products" value="{o.key}" data-required-group>
+                    <span>{o.label}</span>
+                </label>
+                {/for}
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend class="text-sqq-brown font-bold mb-1">Qu'est-ce qui ferait que tu ferais plus ou moins tes courses chez SQQ ?</legend>
+            <p class="text-sm text-gray-500 mb-3">Plusieurs réponses possibles.</p>
+            <div class="grid gap-2">
+                {#for o in shoppingLevers}
+                <label class="choice">
+                    <input type="checkbox" name="shopping_levers" value="{o.key}" data-required-group>
+                    <span>{o.label}</span>
+                </label>
+                {/for}
+            </div>
+            <label for="shopping_levers_other" class="block text-sm text-gray-600 mt-4 mb-1">
+                Autre, ou envie de développer tes réponses ? (facultatif)
+            </label>
+            <textarea id="shopping_levers_other" name="shopping_levers_other" rows="3" maxlength="5000" class="field"></textarea>
+        </fieldset>
+    </section>
+
+    <!-- ===================== Service ===================== -->
+    <section class="bg-white rounded-xl border-2 border-sqq-yellow p-4 sm:p-6 shadow-sm space-y-6">
+        <h2 class="text-sqq-brown text-xl font-bold">Service</h2>
+
+        <fieldset>
+            <legend class="text-sqq-brown font-bold mb-1">Ma satisfaction concernant le service</legend>
+            <p class="text-sm text-gray-500 mb-3">De 1 (pas du tout satisfait·e) à 10 (très satisfait·e).</p>
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                {#for s in scores}
+                <label class="score">
+                    <input type="radio" name="service_score" value="{s}" required>
+                    <span>{s}</span>
+                </label>
+                {/for}
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend class="text-sqq-brown font-bold mb-3">Je me sens accompagné·e lors de mon créneau</legend>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {#for o in agreement}
+                <label class="choice justify-center">
+                    <input type="radio" name="service_supported" value="{o.key}" required>
+                    <span>{o.label}</span>
+                </label>
+                {/for}
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend class="text-sqq-brown font-bold mb-3">Les tâches sont accessibles</legend>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {#for o in agreement}
+                <label class="choice justify-center">
+                    <input type="radio" name="service_tasks_accessible" value="{o.key}" required>
+                    <span>{o.label}</span>
+                </label>
+                {/for}
+            </div>
+        </fieldset>
+
+        <div>
+            <label for="service_improvements" class="block text-sqq-brown font-bold mb-1">
+                Quelles améliorations ? Un point bloquant pour faire ton service ?
+            </label>
+            <p class="text-sm text-gray-500 mb-2">Toutes tes remarques sur le service sont les bienvenues (facultatif).</p>
+            <textarea id="service_improvements" name="service_improvements" rows="4" maxlength="5000" class="field"></textarea>
+        </div>
+    </section>
+
+    <!-- ===================== Communication ===================== -->
+    <section class="bg-white rounded-xl border-2 border-sqq-yellow p-4 sm:p-6 shadow-sm space-y-6">
+        <h2 class="text-sqq-brown text-xl font-bold">Communication</h2>
+
+        <fieldset>
+            <legend class="text-sqq-brown font-bold mb-3">Quel est le canal d'info le plus pertinent pour toi ?</legend>
+            <div class="grid gap-2 sm:grid-cols-2">
+                {#for o in infoChannels}
+                <label class="choice">
+                    <input type="radio" name="info_channel" value="{o.key}" required>
+                    <span>{o.label}</span>
+                </label>
+                {/for}
+            </div>
+            <label for="info_channel_other" class="block text-sm text-gray-600 mt-4 mb-1">Si autre, lequel ? (obligatoire si « Autre » est coché)</label>
+            <input type="text" id="info_channel_other" name="info_channel_other" data-required-if="info_channel" maxlength="500" class="field">
+        </fieldset>
+    </section>
+
+    <!-- ===================== Remarques libres ===================== -->
+    <section class="bg-white rounded-xl border-2 border-sqq-yellow p-4 sm:p-6 shadow-sm space-y-4">
+        <h2 class="text-sqq-brown text-xl font-bold">Et parce que chaque avis compte… <span class="text-sm font-normal text-gray-500">(facultatif)</span></h2>
+        <p class="text-gray-700">
+            N'hésite pas à nous apporter les remarques que tu ne retrouverais pas dans les questions précédentes.
+            SuperQuinquin est ton supermarché du quotidien, participatif et coopératif. Il évolue et grandit
+            avec nous et pour nous : chaque piste d'amélioration peut être débattue et travaillée, c'est
+            l'essence de la future Agora et des échanges qui s'y construisent.
+        </p>
+        <label for="final_remarks" class="sr-only">Remarques libres</label>
+        <textarea id="final_remarks" name="final_remarks" rows="6" maxlength="5000" class="field"></textarea>
+        <p class="text-sm bg-sqq-light rounded-lg p-3 text-gray-600">
+            &#129309; « Participatif » repose aussi sur le gros travail entrepris au quotidien par les différentes
+            commissions. Aujourd'hui, tu peux y accéder via les canaux WhatsApp ainsi qu'à travers les
+            référent·e·s identifié·e·s au magasin.
+        </p>
+    </section>
 
     <div class="text-center">
         <button type="submit"
                 class="w-full sm:w-auto bg-sqq-yellow text-sqq-brown font-bold py-3 px-8 rounded-full text-lg hover:brightness-110 transition shadow-md">
-            Envoyer ma réponse
+            Envoyer mes réponses
         </button>
     </div>
 

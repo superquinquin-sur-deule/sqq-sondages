@@ -54,10 +54,11 @@ class ExportResourceTest {
 
     @Test
     void export_withData_containsSubmittedResponse() throws IOException {
-        // Submit a survey response (away week S27 = first week column)
         given()
             .contentType(ContentType.URLENC)
-            .formParam("S27", "on")
+            .formParam("join_reasons", "PRIX")
+            .formParam("join_reasons", "AUTOGESTION")
+            .formParam("welcome_score", "9")
             .redirects().follow(false)
         .when()
             .post("/submit");
@@ -79,8 +80,10 @@ class ExportResourceTest {
             assertEquals(2, sheet.getPhysicalNumberOfRows());
             // First header cell
             assertEquals("Date réponse", sheet.getRow(0).getCell(0).getStringCellValue());
-            // Week S27 is the first week column (column 1) and should be "X"
-            assertEquals("X", sheet.getRow(1).getCell(1).getStringCellValue());
+            // Choix multiple exporté en libellés, dans l'ordre canonique
+            assertEquals("L'autogestion ; Le prix des produits", sheet.getRow(1).getCell(1).getStringCellValue());
+            // Note exportée en nombre
+            assertEquals(9.0, sheet.getRow(1).getCell(2).getNumericCellValue());
         }
     }
 

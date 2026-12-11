@@ -31,14 +31,21 @@ public class SurveyResource {
     @GET
     @Produces(MediaType.TEXT_HTML)
     public TemplateInstance showSurvey() {
-        return survey.data("calendar", SurveyConstants.CALENDAR);
+        return survey
+                .data("joinReasons", SurveyConstants.JOIN_REASONS)
+                .data("shoppingShares", SurveyConstants.SHOPPING_SHARES)
+                .data("elsewhereProducts", SurveyConstants.ELSEWHERE_PRODUCTS)
+                .data("shoppingLevers", SurveyConstants.SHOPPING_LEVERS)
+                .data("agreement", SurveyConstants.AGREEMENT)
+                .data("infoChannels", SurveyConstants.INFO_CHANNELS)
+                .data("scores", SurveyConstants.SCORES);
     }
 
     @POST
     @Path("/submit")
     @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
     public Response submitSurvey(MultivaluedMap<String, String> formData) {
-        Log.infof("Received survey: %s", formData);
+        Log.info("Received survey response");
         surveyService.submitSurvey(formData);
         return Response.seeOther(URI.create("/merci")).build();
     }

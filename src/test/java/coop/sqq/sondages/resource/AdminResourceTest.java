@@ -87,7 +87,9 @@ class AdminResourceTest {
         // Submit a survey response first
         given()
             .contentType(ContentType.URLENC)
-            .formParam("S28", "on")
+            .formParam("welcome_score", "8")
+            .formParam("shopping_share", "PRESQUE_TOUT")
+            .formParam("final_remarks", "Vive la coop")
             .redirects().follow(false)
         .when()
             .post("/submit");
@@ -100,7 +102,9 @@ class AdminResourceTest {
             .get("/admin")
         .then()
             .statusCode(200)
-            .body(containsString("1")); // totalResponses = 1
+            .body(containsString("8,0")) // moyenne de la note d'accueil
+            .body(containsString("Presque tout"))
+            .body(containsString("Vive la coop"));
     }
 
     @Test

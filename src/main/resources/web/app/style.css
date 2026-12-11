@@ -5,3 +5,40 @@
     --color-sqq-brown: #453630;
     --color-sqq-light: #f4f3f3;
 }
+
+@layer components {
+    /* Case à cocher / bouton radio présenté comme une carte cliquable. */
+    .choice {
+        @apply flex items-center gap-3 p-3 rounded-lg cursor-pointer border-2 border-gray-200 text-sm text-sqq-brown transition
+               hover:border-sqq-yellow hover:bg-sqq-light
+               has-[:checked]:bg-sqq-yellow has-[:checked]:border-sqq-brown has-[:checked]:font-medium;
+    }
+    .choice input {
+        @apply w-5 h-5 shrink-0 accent-sqq-brown cursor-pointer;
+    }
+
+    /* Pastille de note 1 à 10 : le bouton radio est masqué, la pastille entière est cliquable. */
+    .score {
+        @apply relative flex items-center justify-center h-11 rounded-lg cursor-pointer border-2 border-gray-200 font-bold text-sqq-brown transition
+               hover:border-sqq-yellow hover:bg-sqq-light
+               has-[:checked]:bg-sqq-yellow has-[:checked]:border-sqq-brown
+               has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sqq-brown;
+    }
+    .score input {
+        /* Couvre toute la pastille, invisible : l'info-bulle « champ obligatoire » s'y accroche. */
+        @apply absolute inset-0 w-full h-full m-0 opacity-0 cursor-pointer;
+    }
+
+    /* Question obligatoire laissée vide (classe posée par script.js). */
+    fieldset.is-invalid {
+        @apply rounded-lg outline-2 outline-offset-8 outline-red-400;
+    }
+    fieldset.is-invalid > legend::after {
+        content: " — Réponse obligatoire";
+        @apply text-red-600 text-sm font-normal;
+    }
+
+    .field {
+        @apply w-full border-2 border-gray-300 rounded-lg p-2 focus:border-sqq-yellow focus:outline-none;
+    }
+}

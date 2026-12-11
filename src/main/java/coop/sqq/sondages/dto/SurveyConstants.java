@@ -1,84 +1,126 @@
 package coop.sqq.sondages.dto;
 
-import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.Optional;
+import java.util.stream.IntStream;
 
+/**
+ * Questionnaire de préparation de la première Agora (janvier 2027).
+ * Les clés d'options sont stockées en base : ne jamais réutiliser une clé
+ * pour une autre réponse une fois des données en prod. Les libellés, eux,
+ * peuvent être modifiés librement.
+ */
 public final class SurveyConstants {
 
     private SurveyConstants() {}
 
-    /** Une case du calendrier (un jour d'une semaine). */
-    public record Day(int dayOfMonth, boolean inMonth) {}
+    /** Une réponse proposée : clé stockée en base + libellé affiché. */
+    public record Option(String key, String label) {}
 
-    /** Une semaine sélectionnable (lundi → dimanche). */
-    public record Week(String key, String label, List<Day> days) {}
+    /** Clé de l'option « Autre », qui ouvre un champ libre. */
+    public static final String OTHER = "AUTRE";
 
-    /** Un mois du calendrier avec ses semaines. */
-    public record MonthSection(String monthLabel, List<Week> weeks) {}
+    // --- Noms des champs du formulaire ---------------------------------------------------
+    public static final String F_JOIN_REASONS = "join_reasons";
+    public static final String F_WELCOME_SCORE = "welcome_score";
+    public static final String F_WELCOME_COMMENT = "welcome_comment";
+    public static final String F_SHOPPING_SHARE = "shopping_share";
+    public static final String F_ELSEWHERE_PRODUCTS = "elsewhere_products";
+    public static final String F_SHOPPING_LEVERS = "shopping_levers";
+    public static final String F_SHOPPING_LEVERS_OTHER = "shopping_levers_other";
+    public static final String F_SERVICE_SCORE = "service_score";
+    public static final String F_SERVICE_SUPPORTED = "service_supported";
+    public static final String F_SERVICE_TASKS_ACCESSIBLE = "service_tasks_accessible";
+    public static final String F_SERVICE_IMPROVEMENTS = "service_improvements";
+    public static final String F_INFO_CHANNEL = "info_channel";
+    public static final String F_INFO_CHANNEL_OTHER = "info_channel_other";
+    public static final String F_FINAL_REMARKS = "final_remarks";
 
-    /** Spécification compacte d'une semaine : clé, label, lundi, mois de classement, libellé du mois. */
-    private record WeekSpec(String key, String label, LocalDate monday, int filingMonth, String monthLabel) {}
+    // --- Libellés des questions (formulaire, stats, export) ------------------------------
+    public static final String Q_JOIN_REASONS = "Pourquoi avoir rejoint la coop ?";
+    public static final String Q_WELCOME_SCORE = "Je me sens le/la bienvenu·e chez SQQ";
+    public static final String Q_WELCOME_COMMENT = "Remarques sur l'accueil";
+    public static final String Q_SHOPPING_SHARE = "Quelle part de tes courses alimentaires fais-tu chez SQQ aujourd'hui ?";
+    public static final String Q_ELSEWHERE_PRODUCTS = "Pour quels produits vas-tu le plus souvent ailleurs ?";
+    public static final String Q_SHOPPING_LEVERS = "Qu'est-ce qui ferait que tu ferais plus ou moins tes courses chez SQQ ?";
+    public static final String Q_SHOPPING_LEVERS_OTHER = "Courses : autres / remarques";
+    public static final String Q_SERVICE_SCORE = "Ma satisfaction concernant le service";
+    public static final String Q_SERVICE_SUPPORTED = "Je me sens accompagné·e lors de mon créneau";
+    public static final String Q_SERVICE_TASKS_ACCESSIBLE = "Les tâches sont accessibles";
+    public static final String Q_SERVICE_IMPROVEMENTS = "Quelles améliorations ? Un point bloquant pour faire mon service ?";
+    public static final String Q_INFO_CHANNEL = "Quel est le canal d'info le plus pertinent pour toi ?";
+    public static final String Q_INFO_CHANNEL_OTHER = "Canal d'info : autre";
+    public static final String Q_FINAL_REMARKS = "Remarques libres";
 
-    /**
-     * Semaines de l'été 2026 (juillet + août). Pour changer la période couverte,
-     * éditer UNIQUEMENT cette liste. Les clés (numéros de semaine ISO) ne doivent jamais
-     * être réutilisées pour une autre semaine une fois des données en prod.
-     */
-    private static final List<WeekSpec> SPECS = List.of(
-            new WeekSpec("S27", "29 juin – 5 juil.", LocalDate.of(2026, 6, 29), 7, "Juillet 2026"),
-            new WeekSpec("S28", "6 – 12 juil.",      LocalDate.of(2026, 7, 6),  7, "Juillet 2026"),
-            new WeekSpec("S29", "13 – 19 juil.",     LocalDate.of(2026, 7, 13), 7, "Juillet 2026"),
-            new WeekSpec("S30", "20 – 26 juil.",     LocalDate.of(2026, 7, 20), 7, "Juillet 2026"),
-            new WeekSpec("S31", "27 juil. – 2 août", LocalDate.of(2026, 7, 27), 7, "Juillet 2026"),
-            new WeekSpec("S32", "3 – 9 août",        LocalDate.of(2026, 8, 3),  8, "Août 2026"),
-            new WeekSpec("S33", "10 – 16 août",      LocalDate.of(2026, 8, 10), 8, "Août 2026"),
-            new WeekSpec("S34", "17 – 23 août",      LocalDate.of(2026, 8, 17), 8, "Août 2026"),
-            new WeekSpec("S35", "24 – 30 août",      LocalDate.of(2026, 8, 24), 8, "Août 2026")
+    // --- Options ---------------------------------------------------------------------------
+    public static final List<Option> JOIN_REASONS = List.of(
+            new Option("ALTERNATIVE_GD", "L'alternative à la grande distribution"),
+            new Option("PARTICIPATIF", "Le côté participatif"),
+            new Option("AUTOGESTION", "L'autogestion"),
+            new Option("MARGES", "Le fait de connaître les marges et savoir ce qui en est fait"),
+            new Option("GAMME", "La gamme de produits"),
+            new Option("PRIX", "Le prix des produits"),
+            new Option("LOCAL", "Des produits locaux et une juste rémunération des producteurs"),
+            new Option("VIE_COOP", "La vie coopérative")
     );
 
-    /** Toutes les semaines, ordre chronologique (parsing, stats, export). */
-    public static final List<Week> WEEKS;
+    public static final List<Option> SHOPPING_SHARES = List.of(
+            new Option("PRESQUE_TOUT", "Presque tout"),
+            new Option("PLUS_MOITIE", "Plus de la moitié"),
+            new Option("QUART_MOITIE", "Entre un quart et la moitié"),
+            new Option("MOINS_QUART", "Moins d'un quart"),
+            new Option("PRESQUE_RIEN", "Presque rien")
+    );
 
-    /** Calendrier groupé par mois (formulaire). */
-    public static final List<MonthSection> CALENDAR;
+    public static final List<Option> ELSEWHERE_PRODUCTS = List.of(
+            new Option("FRUITS_LEGUMES", "Fruits & légumes"),
+            new Option("VIANDE_POISSON", "Viande / poisson"),
+            new Option("LAITIERS_FROMAGE", "Produits laitiers / fromage"),
+            new Option("PAIN", "Pain"),
+            new Option("EPICERIE", "Épicerie"),
+            new Option("BOISSONS", "Boissons"),
+            new Option("HYGIENE_ENTRETIEN", "Hygiène / entretien"),
+            new Option("BEBE", "Produits bébé"),
+            new Option("SURGELES", "Surgelés"),
+            new Option("MARQUES", "Marques spécifiques"),
+            new Option("AUCUN", "Aucun, je fais (presque) tout chez SQQ")
+    );
 
-    static {
-        List<Week> weeks = new ArrayList<>();
-        for (WeekSpec spec : SPECS) {
-            List<Day> days = new ArrayList<>();
-            for (int i = 0; i < 7; i++) {
-                LocalDate date = spec.monday().plusDays(i);
-                days.add(new Day(date.getDayOfMonth(), date.getMonthValue() == spec.filingMonth()));
-            }
-            weeks.add(new Week(spec.key(), spec.label(), List.copyOf(days)));
-        }
-        WEEKS = List.copyOf(weeks);
+    public static final List<Option> SHOPPING_LEVERS = List.of(
+            new Option("PRIX", "Des prix plus attractifs"),
+            new Option("RAYONS", "De nouveaux rayons"),
+            new Option("HORAIRES", "Des horaires plus étendus"),
+            new Option(OTHER, "Autre")
+    );
 
-        List<MonthSection> sections = new ArrayList<>();
-        String currentLabel = null;
-        List<Week> current = null;
-        for (int idx = 0; idx < SPECS.size(); idx++) {
-            WeekSpec spec = SPECS.get(idx);
-            if (!spec.monthLabel().equals(currentLabel)) {
-                if (current != null) {
-                    sections.add(new MonthSection(currentLabel, List.copyOf(current)));
-                }
-                currentLabel = spec.monthLabel();
-                current = new ArrayList<>();
-            }
-            current.add(WEEKS.get(idx));
-        }
-        if (current != null) {
-            sections.add(new MonthSection(currentLabel, List.copyOf(current)));
-        }
-        CALENDAR = List.copyOf(sections);
+    public static final List<Option> AGREEMENT = List.of(
+            new Option("OUI", "Oui"),
+            new Option("PLUTOT_OUI", "Plutôt oui"),
+            new Option("PLUTOT_NON", "Plutôt non"),
+            new Option("NON", "Non")
+    );
+
+    public static final List<Option> INFO_CHANNELS = List.of(
+            new Option("ECHO_BATEAU", "L'Écho du bateau"),
+            new Option("WHATSAPP", "Annonces WhatsApp"),
+            new Option("AFFICHAGE", "Affichage magasin"),
+            new Option(OTHER, "Autre")
+    );
+
+    /** Notes possibles (1 à 10). */
+    public static final int SCORE_MIN = 1;
+    public static final int SCORE_MAX = 10;
+    public static final List<Integer> SCORES = IntStream.rangeClosed(SCORE_MIN, SCORE_MAX).boxed().toList();
+
+    /** Libellé d'une clé d'option ; la clé brute si elle n'existe plus. */
+    public static String labelOf(List<Option> options, String key) {
+        return findOption(options, key).map(Option::label).orElse(key);
     }
 
-    /** Clés de semaine valides (validation / parsing). */
-    public static Set<String> weekKeys() {
-        return WEEKS.stream().map(Week::key).collect(Collectors.toUnmodifiableSet());
+    public static Optional<Option> findOption(List<Option> options, String key) {
+        if (key == null) {
+            return Optional.empty();
+        }
+        return options.stream().filter(o -> o.key().equals(key)).findFirst();
     }
 }

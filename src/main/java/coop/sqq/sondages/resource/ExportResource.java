@@ -1,8 +1,9 @@
 package coop.sqq.sondages.resource;
 
-import coop.sqq.sondages.dto.SurveyConstants;
+import coop.sqq.sondages.dto.SurveyConstants.Option;
 import coop.sqq.sondages.entity.SurveyResponse;
 import io.quarkus.logging.Log;
+import io.quarkus.panache.common.Sort;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.Response;
 import org.apache.poi.ss.usermodel.*;
@@ -12,14 +13,37 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import static coop.sqq.sondages.dto.SurveyConstants.*;
 
 @Path("/admin/export")
 public class ExportResource {
 
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+    /** Une colonne de l'export : en-tête + valeur pour une réponse. */
+    private record Column(String header, Function<SurveyResponse, Object> value) {}
+
+    private static final List<Column> COLUMNS = List.of(
+            new Column("Date réponse", r -> r.submittedAt.format(FMT)),
+            new Column(Q_JOIN_REASONS, r -> labels(JOIN_REASONS, r.joinReasons)),
+            new Column(Q_WELCOME_SCORE, r -> r.welcomeScore),
+            new Column(Q_WELCOME_COMMENT, r -> r.welcomeComment),
+            new Column(Q_SHOPPING_SHARE, r -> labels(SHOPPING_SHARES, r.shoppingShare)),
+            new Column(Q_ELSEWHERE_PRODUCTS, r -> labels(ELSEWHERE_PRODUCTS, r.elsewhereProducts)),
+            new Column(Q_SHOPPING_LEVERS, r -> labels(SHOPPING_LEVERS, r.shoppingLevers)),
+            new Column(Q_SHOPPING_LEVERS_OTHER, r -> r.shoppingLeversOther),
+            new Column(Q_SERVICE_SCORE, r -> r.serviceScore),
+            new Column(Q_SERVICE_SUPPORTED, r -> labels(AGREEMENT, r.serviceSupported)),
+            new Column(Q_SERVICE_TASKS_ACCESSIBLE, r -> labels(AGREEMENT, r.serviceTasksAccessible)),
+            new Column(Q_SERVICE_IMPROVEMENTS, r -> r.serviceImprovements),
+            new Column(Q_INFO_CHANNEL, r -> labels(INFO_CHANNELS, r.infoChannel)),
+            new Column(Q_INFO_CHANNEL_OTHER, r -> r.infoChannelOther),
+            new Column(Q_FINAL_REMARKS, r -> r.finalRemarks)
+    );
 
     @GET
     @Produces("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
@@ -29,33 +53,30 @@ public class ExportResource {
             return Response.seeOther(java.net.URI.create("/admin/login")).build();
         }
 
-        List<SurveyResponse> responses = SurveyResponse.listAll();
+        List<SurveyResponse> responses = SurveyResponse.listAll(Sort.ascending("submittedAt"));
 
         try (XSSFWorkbook workbook = new XSSFWorkbook()) {
             CellStyle headerStyle = createHeaderStyle(workbook);
             Sheet sheet = workbook.createSheet("Réponses");
 
-            // Ligne d'en-tête : date + une colonne par semaine.
             Row header = sheet.createRow(0);
-            int col = 0;
-            createCell(header, col++, "Date réponse", headerStyle);
-            for (SurveyConstants.Week week : SurveyConstants.WEEKS) {
-                createCell(header, col++, week.label(), headerStyle);
+            for (int col = 0; col < COLUMNS.size(); col++) {
+                Cell cell = header.createCell(col);
+                cell.setCellValue(COLUMNS.get(col).header());
+                cell.setCellStyle(headerStyle);
             }
 
-            // Lignes de données : "X" si la personne est absente cette semaine.
             int rowNum = 1;
             for (SurveyResponse r : responses) {
                 Row row = sheet.createRow(rowNum++);
-                col = 0;
-                row.createCell(col++).setCellValue(r.submittedAt.format(FMT));
-
-                String away = r.awayWeeks != null ? r.awayWeeks : "";
-                Set<String> set = away.isBlank()
-                        ? Set.of()
-                        : new HashSet<>(Arrays.asList(away.split(",")));
-                for (SurveyConstants.Week week : SurveyConstants.WEEKS) {
-                    row.createCell(col++).setCellValue(set.contains(week.key()) ? "X" : "");
+                for (int col = 0; col < COLUMNS.size(); col++) {
+                    Object value = COLUMNS.get(col).value().apply(r);
+                    Cell cell = row.createCell(col);
+                    if (value instanceof Integer n) {
+                        cell.setCellValue(n);
+                    } else if (value != null) {
+                        cell.setCellValue(value.toString());
+                    }
                 }
             }
 
@@ -68,6 +89,16 @@ public class ExportResource {
         }
     }
 
+    /** CSV de clés -> libellés séparés par " ; ". */
+    private static String labels(List<Option> options, String csv) {
+        if (csv == null || csv.isBlank()) {
+            return null;
+        }
+        return Arrays.stream(csv.split(","))
+                .map(k -> labelOf(options, k.trim()))
+                .collect(Collectors.joining(" ; "));
+    }
+
     private CellStyle createHeaderStyle(Workbook workbook) {
         CellStyle style = workbook.createCellStyle();
         Font font = workbook.createFont();
@@ -75,12 +106,7 @@ public class ExportResource {
         style.setFont(font);
         style.setFillForegroundColor(IndexedColors.GOLD.getIndex());
         style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+        style.setWrapText(true);
         return style;
-    }
-
-    private void createCell(Row row, int col, String value, CellStyle style) {
-        Cell cell = row.createCell(col);
-        cell.setCellValue(value);
-        cell.setCellStyle(style);
     }
 }

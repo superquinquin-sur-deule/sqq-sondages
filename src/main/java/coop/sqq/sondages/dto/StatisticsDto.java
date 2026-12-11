@@ -1,22 +1,24 @@
 package coop.sqq.sondages.dto;
 
 import java.util.List;
-import java.util.Map;
 
-public record StatisticsDto(
-        long totalResponses,
-        /** Clé de semaine -> nombre de personnes absentes cette semaine. */
-        Map<String, Long> awayCounts,
-        List<SurveyConstants.Week> weeks
-) {
-    /** Nombre de personnes absentes pour une semaine donnée. */
-    public long awayCount(String key) {
-        return awayCounts.getOrDefault(key, 0L);
-    }
+public record StatisticsDto(long totalResponses, List<Section> sections) {
 
-    /** Pourcentage de personnes absentes pour une semaine donnée. */
-    public long awayPercent(String key) {
-        long count = awayCount(key);
-        return totalResponses > 0 ? count * 100 / totalResponses : 0;
-    }
+    /** Une partie du questionnaire (Vie coopérative, Achats…) avec ses résultats. */
+    public record Section(String title, List<ScoreStats> scores, List<ChoiceStats> choices, List<TextAnswers> texts) {}
+
+    /** Nombre et pourcentage de répondant·e·s pour une option. */
+    public record OptionCount(String label, long count, long percent) {}
+
+    /**
+     * Question à choix. {@code percent} est calculé sur le nombre de personnes ayant
+     * répondu à la question ({@code answered}) ; pour un choix multiple, le total dépasse 100 %.
+     */
+    public record ChoiceStats(String title, boolean multiple, long answered, List<OptionCount> options) {}
+
+    /** Note de 1 à 10 : moyenne (ex. "7,4") et répartition. */
+    public record ScoreStats(String title, long answered, String average, List<OptionCount> distribution) {}
+
+    /** Réponses libres non vides, les plus récentes d'abord. */
+    public record TextAnswers(String title, List<String> answers) {}
 }

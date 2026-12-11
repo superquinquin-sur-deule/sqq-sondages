@@ -22,38 +22,77 @@
         </div>
     </div>
 
-    <!-- Absences par semaine -->
-    <div class="bg-white rounded-xl border-2 border-sqq-yellow p-4 sm:p-6 shadow-sm">
-        <h2 class="text-sqq-brown text-lg font-bold mb-4">Absences par semaine</h2>
-        <p class="text-xs text-gray-500 mb-3">Nombre de personnes absentes du magasin pour chaque semaine.</p>
+    {#for section in stats.sections}
+    <section class="bg-white rounded-xl border-2 border-sqq-yellow p-4 sm:p-6 shadow-sm space-y-8">
+        <h2 class="text-sqq-brown text-xl font-bold">{section.title}</h2>
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead>
-                    <tr class="bg-sqq-brown text-white">
-                        <th class="p-2 text-left rounded-tl-lg">Semaine</th>
-                        <th class="p-2 text-center rounded-tr-lg">Absent·e·s</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {#for week in stats.weeks}
-                    <tr class="{#if week_index.mod(2) == 0}bg-sqq-light{#else}bg-white{/if}">
-                        <td class="p-2 font-medium text-sqq-brown">{week.label}</td>
-                        <td class="p-2 text-center">
-                            <span class="inline-block rounded px-2 py-1 text-xs font-bold
-                                {#if stats.awayCount(week.key) > 0}bg-sqq-yellow text-sqq-brown{#else}bg-gray-100 text-gray-400{/if}">
-                                {stats.awayCount(week.key)}
-                                {#if stats.totalResponses > 0}
-                                <span class="font-normal">({stats.awayPercent(week.key)}%)</span>
-                                {/if}
-                            </span>
-                        </td>
-                    </tr>
-                    {/for}
-                </tbody>
-            </table>
+        {#for score in section.scores}
+        <div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                <h3 class="font-bold text-sqq-brown">{score.title}</h3>
+                <span class="text-sm text-gray-600">
+                    Moyenne <strong class="text-sqq-brown text-lg">{score.average}</strong>/10
+                    · {score.answered} réponse{#if score.answered != 1}s{/if}
+                </span>
+            </div>
+            <div class="grid grid-cols-10 gap-1 items-end h-28">
+                {#for d in score.distribution}
+                <div class="flex flex-col items-center justify-end h-full" title="{d.count} réponse(s), {d.percent}%">
+                    <span class="text-xs text-gray-600 mb-1">{d.count}</span>
+                    <div class="w-full rounded-t {#if d.count > 0}bg-sqq-yellow{#else}bg-gray-100{/if}"
+                         style="height: {#if d.count > 0}{d.percent}{#else}2{/if}%"></div>
+                </div>
+                {/for}
+            </div>
+            <div class="grid grid-cols-10 gap-1 text-center text-xs font-medium text-sqq-brown mt-1">
+                {#for d in score.distribution}<span>{d.label}</span>{/for}
+            </div>
         </div>
-    </div>
+        {/for}
+
+        {#for choice in section.choices}
+        <div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                <h3 class="font-bold text-sqq-brown">{choice.title}</h3>
+                <span class="text-sm text-gray-600">
+                    {choice.answered} réponse{#if choice.answered != 1}s{/if}{#if choice.multiple} · choix multiple{/if}
+                </span>
+            </div>
+            <div class="space-y-2">
+                {#for o in choice.options}
+                <div>
+                    <div class="flex justify-between gap-3 text-sm mb-0.5">
+                        <span class="text-gray-700">{o.label}</span>
+                        <span class="font-bold text-sqq-brown whitespace-nowrap">{o.count} <span class="font-normal text-gray-500">({o.percent}%)</span></span>
+                    </div>
+                    <div class="h-2.5 rounded-full bg-sqq-light overflow-hidden">
+                        <div class="h-full rounded-full bg-sqq-yellow" style="width: {o.percent}%"></div>
+                    </div>
+                </div>
+                {/for}
+            </div>
+        </div>
+        {/for}
+
+        {#for text in section.texts}
+        <details class="group" {#if text.answers.size > 0 && text.answers.size <= 5}open{/if}>
+            <summary class="cursor-pointer font-bold text-sqq-brown">
+                {text.title}
+                <span class="font-normal text-sm text-gray-600">({text.answers.size})</span>
+            </summary>
+            {#if text.answers.isEmpty}
+            <p class="text-sm text-gray-400 mt-2">Aucune remarque pour l'instant.</p>
+            {#else}
+            <ul class="mt-3 space-y-2 max-h-96 overflow-y-auto pr-1">
+                {#for a in text.answers}
+                <li class="bg-sqq-light rounded-lg p-3 text-sm text-gray-700 whitespace-pre-line">{a}</li>
+                {/for}
+            </ul>
+            {/if}
+        </details>
+        {/for}
+    </section>
+    {/for}
 
 </div>
 
