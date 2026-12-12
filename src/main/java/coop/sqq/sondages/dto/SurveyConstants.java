@@ -62,7 +62,7 @@ public final class SurveyConstants {
             new Option("MARGES", "Le fait de connaître les marges et savoir ce qui en est fait"),
             new Option("GAMME", "La gamme de produits"),
             new Option("PRIX", "Le prix des produits"),
-            new Option("LOCAL", "Des produits locaux et une juste rémunération des producteurs"),
+            new Option("LOCAL", "Des produits locaux et une juste rémunération des producteur·ices"),
             new Option("VIE_COOP", "La vie coopérative"),
             new Option("LIEN_SOCIAL", "Le lien social")
     );
