@@ -60,11 +60,14 @@ class SurveyResourceTest {
             .contentType(ContentType.URLENC)
             .formParam("join_reasons", "VIE_COOP")
             .formParam("join_reasons", "ALTERNATIVE_GD")
+            .formParam("join_reasons", "LIEN_SOCIAL")
             .formParam("welcome_score", "8")
             .formParam("welcome_comment", "  Super accueil  ")
             .formParam("shopping_share", "PLUS_MOITIE")
             .formParam("elsewhere_products", "PAIN")
             .formParam("elsewhere_products", "SURGELES")
+            .formParam("elsewhere_products", "AUTRE")
+            .formParam("elsewhere_products_other", "Fleurs")
             .formParam("shopping_levers", "HORAIRES")
             .formParam("shopping_levers", "AUTRE")
             .formParam("shopping_levers_other", "Un rayon vrac")
@@ -83,11 +86,12 @@ class SurveyResourceTest {
 
         SurveyResponse r = responses.getFirst();
         // Ordre canonique des options, pas l'ordre d'envoi.
-        assertEquals("ALTERNATIVE_GD,VIE_COOP", r.joinReasons);
+        assertEquals("ALTERNATIVE_GD,VIE_COOP,LIEN_SOCIAL", r.joinReasons);
         assertEquals(8, r.welcomeScore);
         assertEquals("Super accueil", r.welcomeComment);
         assertEquals("PLUS_MOITIE", r.shoppingShare);
-        assertEquals("PAIN,SURGELES", r.elsewhereProducts);
+        assertEquals("PAIN,SURGELES,AUTRE", r.elsewhereProducts);
+        assertEquals("Fleurs", r.elsewhereProductsOther);
         assertEquals("HORAIRES,AUTRE", r.shoppingLevers);
         assertEquals("Un rayon vrac", r.shoppingLeversOther);
         assertEquals(6, r.serviceScore);

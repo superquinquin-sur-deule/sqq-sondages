@@ -29,6 +29,9 @@ public class SurveyResponse extends PanacheEntity {
     @Column(name = "elsewhere_products", columnDefinition = "TEXT")
     public String elsewhereProducts;
 
+    @Column(name = "elsewhere_products_other", columnDefinition = "TEXT")
+    public String elsewhereProductsOther;
+
     @Column(name = "shopping_levers", columnDefinition = "TEXT")
     public String shoppingLevers;
 

@@ -34,6 +34,7 @@ public class ExportResource {
             new Column(Q_WELCOME_COMMENT, r -> r.welcomeComment),
             new Column(Q_SHOPPING_SHARE, r -> labels(SHOPPING_SHARES, r.shoppingShare)),
             new Column(Q_ELSEWHERE_PRODUCTS, r -> labels(ELSEWHERE_PRODUCTS, r.elsewhereProducts)),
+            new Column(Q_ELSEWHERE_PRODUCTS_OTHER, r -> r.elsewhereProductsOther),
             new Column(Q_SHOPPING_LEVERS, r -> labels(SHOPPING_LEVERS, r.shoppingLevers)),
             new Column(Q_SHOPPING_LEVERS_OTHER, r -> r.shoppingLeversOther),
             new Column(Q_SERVICE_SCORE, r -> r.serviceScore),

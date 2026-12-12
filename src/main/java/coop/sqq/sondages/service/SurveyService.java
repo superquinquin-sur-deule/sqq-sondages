@@ -30,6 +30,7 @@ public class SurveyService {
 
         r.shoppingShare = singleChoice(formData, F_SHOPPING_SHARE, SHOPPING_SHARES);
         r.elsewhereProducts = multiChoice(formData, F_ELSEWHERE_PRODUCTS, ELSEWHERE_PRODUCTS);
+        r.elsewhereProductsOther = text(formData, F_ELSEWHERE_PRODUCTS_OTHER);
         r.shoppingLevers = multiChoice(formData, F_SHOPPING_LEVERS, SHOPPING_LEVERS);
         r.shoppingLeversOther = text(formData, F_SHOPPING_LEVERS_OTHER);
 

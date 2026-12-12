@@ -29,7 +29,9 @@ public class StatisticsService {
                                 choice(rs, Q_SHOPPING_SHARE, SHOPPING_SHARES, false, r -> r.shoppingShare),
                                 choice(rs, Q_ELSEWHERE_PRODUCTS, ELSEWHERE_PRODUCTS, true, r -> r.elsewhereProducts),
                                 choice(rs, Q_SHOPPING_LEVERS, SHOPPING_LEVERS, true, r -> r.shoppingLevers)),
-                        List.of(texts(rs, Q_SHOPPING_LEVERS_OTHER, r -> r.shoppingLeversOther))),
+                        List.of(
+                                texts(rs, Q_ELSEWHERE_PRODUCTS_OTHER, r -> r.elsewhereProductsOther),
+                                texts(rs, Q_SHOPPING_LEVERS_OTHER, r -> r.shoppingLeversOther))),
                 new Section("Service",
                         List.of(score(rs, Q_SERVICE_SCORE, r -> r.serviceScore)),
                         List.of(

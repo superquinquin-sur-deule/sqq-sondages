@@ -26,6 +26,7 @@ public final class SurveyConstants {
     public static final String F_WELCOME_COMMENT = "welcome_comment";
     public static final String F_SHOPPING_SHARE = "shopping_share";
     public static final String F_ELSEWHERE_PRODUCTS = "elsewhere_products";
+    public static final String F_ELSEWHERE_PRODUCTS_OTHER = "elsewhere_products_other";
     public static final String F_SHOPPING_LEVERS = "shopping_levers";
     public static final String F_SHOPPING_LEVERS_OTHER = "shopping_levers_other";
     public static final String F_SERVICE_SCORE = "service_score";
@@ -42,6 +43,7 @@ public final class SurveyConstants {
     public static final String Q_WELCOME_COMMENT = "Remarques sur l'accueil";
     public static final String Q_SHOPPING_SHARE = "Quelle part de tes courses alimentaires fais-tu chez SQQ aujourd'hui ?";
     public static final String Q_ELSEWHERE_PRODUCTS = "Pour quels produits vas-tu le plus souvent ailleurs ?";
+    public static final String Q_ELSEWHERE_PRODUCTS_OTHER = "Produits achetés ailleurs : autre";
     public static final String Q_SHOPPING_LEVERS = "Qu'est-ce qui ferait que tu ferais plus ou moins tes courses chez SQQ ?";
     public static final String Q_SHOPPING_LEVERS_OTHER = "Courses : autres / remarques";
     public static final String Q_SERVICE_SCORE = "Ma satisfaction concernant le service";
@@ -61,7 +63,8 @@ public final class SurveyConstants {
             new Option("GAMME", "La gamme de produits"),
             new Option("PRIX", "Le prix des produits"),
             new Option("LOCAL", "Des produits locaux et une juste rémunération des producteurs"),
-            new Option("VIE_COOP", "La vie coopérative")
+            new Option("VIE_COOP", "La vie coopérative"),
+            new Option("LIEN_SOCIAL", "Le lien social")
     );
 
     public static final List<Option> SHOPPING_SHARES = List.of(
@@ -83,6 +86,7 @@ public final class SurveyConstants {
             new Option("BEBE", "Produits bébé"),
             new Option("SURGELES", "Surgelés"),
             new Option("MARQUES", "Marques spécifiques"),
+            new Option(OTHER, "Autre"),
             new Option("AUCUN", "Aucun, je fais (presque) tout chez SQQ")
     );
 
